@@ -112,6 +112,11 @@ Change categories:
 
 ### Security
 
+- platform: Bound the counts in PDR repository change event data
+  - `decode_pldm_pdr_repository_change_record_data()` returns
+    `PLDM_ERROR_INVALID_LENGTH` if the buffer cannot hold
+    `number_of_change_entries` change entries
+
 ## [0.14.0] 2025-08-11
 
 ### Added
