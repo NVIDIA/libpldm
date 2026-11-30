@@ -1899,7 +1899,7 @@ int decode_pldm_downstream_device_parameters_entry_from_iter(
 	return pldm_msgbuf_complete(buf);
 }
 
-LIBPLDM_ABI_TESTING
+LIBPLDM_ABI_STABLE
 int encode_request_downstream_device_update_req(
 	uint8_t instance_id,
 	const struct pldm_request_downstream_device_update_req *req_data,
@@ -1987,8 +1987,8 @@ int encode_request_downstream_device_update_resp(
 	}
 
 	rc = pldm_msgbuf_init_errno(
-		buf, PLDM_DOWNSTREAM_DEVICE_UPDATE_RESPONSE_BYTES, msg->payload,
-		*payload_length);
+		buf, PLDM_DOWNSTREAM_DEVICE_UPDATE_RESPONSE_MIN_BYTES,
+		msg->payload, *payload_length);
 	if (rc) {
 		return rc;
 	}
@@ -1997,13 +1997,17 @@ int encode_request_downstream_device_update_resp(
 	pldm_msgbuf_insert(buf, resp_data->downstream_device_meta_data_length);
 	pldm_msgbuf_insert(
 		buf, resp_data->downstream_device_will_send_get_package_data);
-	pldm_msgbuf_insert(buf,
-			   resp_data->get_package_data_maximum_transfer_size);
+
+	if (resp_data->downstream_device_will_send_get_package_data ==
+	    PLDM_DOWNSTREAM_DEVICE_WILL_SEND_GET_PACKAGE_DATA) {
+		pldm_msgbuf_insert(
+			buf, resp_data->get_package_data_maximum_transfer_size);
+	}
 
 	return pldm_msgbuf_complete_used(buf, *payload_length, payload_length);
 }
 
-LIBPLDM_ABI_TESTING
+LIBPLDM_ABI_STABLE
 int decode_request_downstream_device_update_resp(
 	const struct pldm_msg *msg, size_t payload_length,
 	struct pldm_request_downstream_device_update_resp *resp_data)
@@ -2023,8 +2027,8 @@ int decode_request_downstream_device_update_resp(
 	}
 
 	rc = pldm_msgbuf_init_errno(
-		buf, PLDM_DOWNSTREAM_DEVICE_UPDATE_RESPONSE_BYTES, msg->payload,
-		payload_length);
+		buf, PLDM_DOWNSTREAM_DEVICE_UPDATE_RESPONSE_MIN_BYTES,
+		msg->payload, payload_length);
 	if (rc) {
 		return rc;
 	}
@@ -2033,8 +2037,12 @@ int decode_request_downstream_device_update_resp(
 	pldm_msgbuf_extract(buf, resp_data->downstream_device_meta_data_length);
 	pldm_msgbuf_extract(
 		buf, resp_data->downstream_device_will_send_get_package_data);
-	pldm_msgbuf_extract(buf,
-			    resp_data->get_package_data_maximum_transfer_size);
+
+	if (resp_data->downstream_device_will_send_get_package_data ==
+	    PLDM_DOWNSTREAM_DEVICE_WILL_SEND_GET_PACKAGE_DATA) {
+		pldm_msgbuf_extract(
+			buf, resp_data->get_package_data_maximum_transfer_size);
+	}
 
 	return pldm_msgbuf_complete_consumed(buf);
 }
